@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5a53">
+<title>IP Lead · Magal em Portugal</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f5f7f8; --panel:#fff; --fg:#14201f; --muted:#5d6b6a; --line:#dde3e3;
+  --accent:#0d6b63; --accent-soft:#e1f1ef; --ok:#1f7a3f; --ok-soft:#e3f3e8; --bad:#b3372c; --bad-soft:#fbe9e7;
+  --warn:#9a6400; --warn-soft:#fbf1dc; --chip:#eef2f2; --wa:#1fa855;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1514; --panel:#161e1d; --fg:#e6eeed; --muted:#97a6a4; --line:#2a3634;
+  --accent:#4fc2b6; --accent-soft:#16312e; --ok:#5fcf86; --ok-soft:#173022; --bad:#f08b80; --bad-soft:#3a1d1a;
+  --warn:#e6b14d; --warn-soft:#352a14; --chip:#1f2a29; --wa:#2fc76a; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-box{width:min(100%,24rem);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.login-box img{width:72px;height:72px;border-radius:50%}
+.login-box h1{font-family:var(--display);font-size:1.6rem;margin:0}
+.login-box p{margin:0;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.85rem;color:var(--muted)}
+.input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.small{padding:6px 12px;font-size:.88rem}
+.btn.link{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;font-weight:400;font-size:.85rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.msg{font-size:.88rem;color:var(--muted);min-height:1.2em}
+.msg.err{color:var(--bad)}
+
+/* app */
+.wrap{max-width:1180px;margin-inline:auto;padding:16px max(16px,env(safe-area-inset-left,0)) 48px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{width:44px;height:44px;border-radius:50%}
+.top h1{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,3vw,1.8rem);margin:0;flex:1;min-width:10rem}
+.top h1 span{color:var(--muted);font-weight:500}
+.sync{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync.err{color:var(--bad)}
+.lead-sentence{margin:0;color:var(--muted);max-width:75ch}
+.lead-sentence b{color:var(--fg)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.panel{display:flex;flex-direction:column;gap:16px}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:.9rem;display:inline-flex;gap:6px;align-items:center}
+.chip b{font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.chip.hot b{color:var(--warn)}
+.chip.hot[aria-pressed="true"] b{color:inherit}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.toolbar .input{flex:1 1 14rem;width:auto}
+.count{font-size:.85rem;color:var(--muted);margin-left:auto}
+
+.list{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr) minmax(14rem,1fr);gap:8px 18px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.due{box-shadow:inset 4px 0 0 var(--warn)}
+.row.late{box-shadow:inset 4px 0 0 var(--bad)}
+.who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.name{font-weight:600;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meta{font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;min-width:0}
+.meta span{overflow-wrap:anywhere}
+.badge{font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-weight:600}
+.badge.q{color:var(--ok)}
+.answers{display:flex;flex-wrap:wrap;gap:6px}
+.ans{font-size:.76rem;padding:2px 8px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.ans.y{background:var(--ok-soft);color:var(--ok)}
+.ans.n{background:var(--bad-soft);color:var(--bad)}
+.seg{display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+.seg b{font-weight:600}
+.seg small{color:var(--muted)}
+.seg.due b{color:var(--warn)} .seg.late b{color:var(--bad)} .seg.done b{color:var(--ok)}
+.act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.send{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--fg);font-weight:600;font-size:.86rem;white-space:nowrap}
+.send.hot{background:var(--wa);border-color:var(--wa);color:#fff}
+.send svg{width:16px;height:16px;flex:none}
+.act select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:.85rem}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k{font-size:.8rem;color:var(--muted)}
+.kpi .v{font-family:var(--display);font-weight:500;font-size:1.85rem;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .s{font-size:.8rem;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h2{font-family:var(--display);font-weight:500;font-size:1.1rem;margin:0}
+.card .note{font-size:.82rem;color:var(--muted);margin:0}
+.chart{position:relative;min-height:200px}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px 10px;font-size:.8rem;pointer-events:none;white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
+.tip .h{color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
+.bar .x{font-size:.8rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.track{grid-column:1/-1;height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.fill{height:100%;border-radius:5px;background:var(--accent)}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:12px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.step.off{opacity:.6}
+.step-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step-top .n{font-weight:600}
+.step-top .input{flex:1 1 8rem;width:auto;padding:6px 10px}
+.step label{font-size:.85rem;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.step input[type=number]{width:4.5rem;padding:6px 8px}
+.step textarea{min-height:8rem;resize:vertical;line-height:1.45}
+.prev{font-size:.82rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:8px 10px}
+.save-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+@media (max-width:900px){
+  .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .who,.act{grid-column:1/-1}
+  .act{justify-content:flex-start}
+}
+@media (max-width:520px){ .row{grid-template-columns:minmax(0,1fr)} }
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- ---------- Login ---------- -->
+<section class="login" id="login" hidden>
+  <form class="login-box" id="login-form">
+    <img src="icon.png" alt="">
+    <h1>IP Lead</h1>
+    <p id="login-sub">Entre com o seu e-mail e palavra-passe.</p>
+    <div class="field"><label for="email">E-mail</label><input class="input" id="email" type="email" autocomplete="username" required></div>
+    <div class="field" id="pass-field"><label for="pass">Palavra-passe</label><input class="input" id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary" type="submit" id="login-btn">Entrar</button>
+    <button class="btn link" type="button" id="forgot">Esqueci-me da palavra-passe</button>
+    <p class="msg" id="login-msg" role="status"></p>
+  </form>
+</section>
+
+<!-- ---------- Nova palavra-passe (link do e-mail) ---------- -->
+<section class="login" id="reset" hidden>
+  <form class="login-box" id="reset-form">
+    <img src="icon.png" alt="">
+    <h1>Nova palavra-passe</h1>
+    <div class="field"><label for="newpass">Escolha uma palavra-passe (mínimo 8 caracteres)</label><input class="input" id="newpass" type="password" minlength="8" autocomplete="new-password" required></div>
+    <button class="btn primary" type="submit">Guardar e entrar</button>
+    <p class="msg" id="reset-msg" role="status"></p>
+  </form>
+</section>
+
+<!-- ---------- App ---------- -->
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <img src="icon.png" alt="">
+    <h1>IP Lead <span>· Magal em Portugal</span></h1>
+    <div class="sync" id="sync"><span id="sync-txt">—</span><button class="btn small" type="button" id="sync-btn">Atualizar</button><button class="btn link" type="button" id="logout">Sair</button></div>
+  </header>
+  <p class="lead-sentence" id="sentence">A carregar…</p>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="leads">Leads</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="painel">Painel</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="mensagens">Mensagens</button>
+  </nav>
+
+  <!-- Leads -->
+  <section class="panel" id="tab-leads">
+    <div class="chips" id="filters">
+      <button class="chip hot" data-f="hoje" aria-pressed="true">Para contactar hoje <b id="c-hoje">—</b></button>
+      <button class="chip" data-f="porcontactar" aria-pressed="false">Por contactar <b id="c-por">—</b></button>
+      <button class="chip" data-f="qualificados" aria-pressed="false">Qualificados <b id="c-qual">—</b></button>
+      <button class="chip" data-f="respondeu" aria-pressed="false">Responderam <b id="c-resp">—</b></button>
+      <button class="chip" data-f="fechou" aria-pressed="false">Fecharam <b id="c-fech">—</b></button>
+      <button class="chip" data-f="todos" aria-pressed="false">Todos <b id="c-todos">—</b></button>
+    </div>
+    <div class="toolbar">
+      <input class="input" type="search" id="q" placeholder="Pesquisar nome, e-mail ou telefone" aria-label="Pesquisar leads">
+      <span class="count" id="count"></span>
+    </div>
+    <p class="msg err" id="save-err" hidden>Não foi possível guardar. Verifique a ligação à internet e tente outra vez.</p>
+    <div class="list" id="list"><div class="empty">A carregar leads…</div></div>
+  </section>
+
+  <!-- Painel -->
+  <section class="panel" id="tab-painel" hidden>
+    <div class="kpis">
+      <div class="kpi"><span class="k">Leads totais</span><span class="v" id="k-total">—</span><span class="s" id="k-total-s"></span></div>
+      <div class="kpi"><span class="k">Qualificados (3 × Sim)</span><span class="v" id="k-qual">—</span><span class="s" id="k-qual-s"></span></div>
+      <div class="kpi"><span class="k">Últimos 7 dias</span><span class="v" id="k-7d">—</span><span class="s" id="k-7d-s"></span></div>
+      <div class="kpi"><span class="k">Investimento</span><span class="v" id="k-inv">—</span><span class="s" id="k-inv-s"></span></div>
+      <div class="kpi"><span class="k">Custo por lead</span><span class="v" id="k-cpl">—</span><span class="s">Investimento ÷ leads</span></div>
+      <div class="kpi"><span class="k">Custo por lead qualificado</span><span class="v" id="k-cplq">—</span><span class="s">Investimento ÷ qualificados</span></div>
+    </div>
+    <div class="cards">
+      <div class="card wide">
+        <h2>Leads por dia</h2>
+        <p class="note">Dias em hora de Lisboa. Passe o dedo ou o cursor sobre uma barra para ver o investimento do dia.</p>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Qualificados</span><span><i style="background:var(--line)"></i>Outros</span></div>
+        <div class="chart" id="chart-dia"></div>
+      </div>
+      <div class="card">
+        <h2>Instagram ou Facebook</h2>
+        <p class="note">Leads, investimento e custo por lead em cada plataforma.</p>
+        <div class="bars" id="plat"></div>
+      </div>
+      <div class="card">
+        <h2>Respostas de qualificação</h2>
+        <p class="note">Percentagem de leads que responderam Sim a cada pergunta.</p>
+        <div class="bars" id="perg"></div>
+      </div>
+      <div class="card wide">
+        <h2>A que horas chegam os leads</h2>
+        <p class="note">Total de leads por hora do dia (Lisboa). Ajuda a escolher quando estar disponível.</p>
+        <div class="chart" id="chart-hora" style="min-height:170px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mensagens -->
+  <section class="panel" id="tab-mensagens" hidden>
+    <p class="lead-sentence">Cada lead recebe estas mensagens por ordem. O passo 1 é o primeiro contacto; cada follow-up fica pronto ao fim dos dias indicados depois da mensagem anterior. Escreva <b>{primeiro_nome}</b> ou <b>{nome}</b> para pôr o nome do lead. Desligue um passo para o saltar sem o apagar.</p>
+    <div class="steps" id="steps"></div>
+    <div class="save-row">
+      <button class="btn" type="button" id="add-step">Adicionar follow-up</button>
+      <button class="btn primary" type="button" id="save-steps" disabled>Guardar mensagens</button>
+      <span class="msg" id="steps-msg"></span>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const CFG = window.IPLEAD_CONFIG || {};
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const nf = new Intl.NumberFormat("pt-PT");
+const pf = (v) => new Intl.NumberFormat("pt-PT", { style: "percent", maximumFractionDigits: 0 }).format(v || 0);
+const money = (v) => v == null || !Number.isFinite(v) ? "—" : new Intl.NumberFormat("pt-PT", { style: "currency", currency: CFG.moeda || "EUR" }).format(v);
+const TZ = "Europe/Lisbon";
+const fmtDate = (s) => { const t = Date.parse(s); return Number.isFinite(t) ? new Date(t).toLocaleString("pt-PT", { timeZone: TZ, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; };
+const fmtDay = (s) => { const t = Date.parse(s); return Number.isFinite(t) ? new Date(t).toLocaleDateString("pt-PT", { timeZone: TZ, day: "numeric", month: "short" }) : ""; };
+const dayKey = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: TZ });
+const sim = (v) => String(v ?? "").trim().toLowerCase() === "sim";
+const isQual = (l) => sim(l.residencia) && sim(l.irs) && sim(l.efetivo);
+const firstName = (n) => { const w = String(n ?? "").trim().split(/\s+/)[0] || ""; return w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ""; };
+const fill = (txt, l) => String(txt ?? "").replace(/\{primeiro_nome\}/gi, firstName(l.full_name)).replace(/\{nome\}/gi, String(l.full_name ?? "").trim());
+const digits = (p) => String(p ?? "").replace(/\D/g, "");
+const ESTADOS = [["", "Em seguimento"], ["respondeu", "Respondeu"], ["fechou", "Fechou negócio"], ["sem_interesse", "Sem interesse"]];
+const PARADO = { respondeu: "Respondeu", fechou: "Fechou negócio", sem_interesse: "Sem interesse" };
+const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
+
+if (!CFG.supabaseUrl || CFG.supabaseUrl.includes("PROJETO")) {
+  document.body.innerHTML = '<div class="login"><div class="login-box"><h1>IP Lead</h1><p>Falta configurar a ligação ao Supabase no ficheiro config.js.</p></div></div>';
+  throw new Error("config.js por preencher");
+}
+const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+
+const S = { leads: [], contactos: new Map(), mensagens: [], dias: [], plats: [], sync: null, filtro: "hoje", q: "" };
+
+/* ---------------- Autenticação ---------------- */
+function show(which) { for (const id of ["login", "reset", "app"]) $(id).hidden = id !== which; }
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-btn").disabled = true; $("login-msg").className = "msg"; $("login-msg").textContent = "A entrar…";
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  $("login-btn").disabled = false;
+  if (error) { $("login-msg").className = "msg err"; $("login-msg").textContent = "E-mail ou palavra-passe errados."; }
+});
+$("forgot").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) { $("login-msg").className = "msg err"; $("login-msg").textContent = "Escreva primeiro o seu e-mail."; return; }
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $("login-msg").className = "msg"; $("login-msg").textContent = "Se o e-mail tiver conta, vai receber um link para escolher uma nova palavra-passe.";
+});
+$("reset-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $("newpass").value });
+  if (error) { $("reset-msg").className = "msg err"; $("reset-msg").textContent = "Não foi possível guardar: " + error.message; return; }
+  history.replaceState(null, "", location.pathname); started ? show("app") : start();
+});
+$("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+
+let started = false;
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") { show("reset"); return; }
+  if (session && !started) start();
+  if (!session && event === "SIGNED_OUT") show("login");
+});
+const { data: { session } } = await sb.auth.getSession();
+if (!session) show("login");
+
+/* ---------------- Dados ---------------- */
+async function loadAll() {
+  const [l, c, m, d, p, s] = await Promise.all([
+    sb.from("leads").select("*").order("created_time", { ascending: false }).limit(5000),
+    sb.from("contactos").select("*"),
+    sb.from("mensagens").select("*").order("ordem"),
+    sb.from("campanha_dia").select("*").order("dia"),
+    sb.from("campanha_plataforma").select("*"),
+    sb.from("sincronizacao").select("*").eq("id", 1).maybeSingle(),
+  ]);
+  if (l.error) throw l.error;
+  S.leads = l.data || [];
+  S.contactos = new Map((c.data || []).map((r) => [r.lead_id, r]));
+  S.mensagens = m.data || [];
+  S.dias = d.data || [];
+  S.plats = p.data || [];
+  S.sync = s.data || null;
+}
+
+async function start() {
+  if (started) return; started = true;
+  show("app");
+  try { await loadAll(); } catch (e) { $("sentence").textContent = "Não foi possível carregar os dados: " + (e.message || e); }
+  renderAll();
+  sb.channel("iplead")
+    .on("postgres_changes", { event: "*", schema: "public", table: "contactos" }, async () => { const r = await sb.from("contactos").select("*"); S.contactos = new Map((r.data || []).map((x) => [x.lead_id, x])); renderAll(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, async () => { await loadAll(); renderAll(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "mensagens" }, async () => { const r = await sb.from("mensagens").select("*").order("ordem"); S.mensagens = r.data || []; renderAll(); })
+    .subscribe();
+  setInterval(async () => { try { await loadAll(); renderAll(); } catch (_) {} }, 5 * 60 * 1000);
+  // Ao abrir, pede uma sincronização ao Meta se a última tem mais de 10 minutos.
+  if (!S.sync?.ultima || Date.now() - Date.parse(S.sync.ultima) > 10 * 60 * 1000) syncNow(true);
+}
+
+async function syncNow(quiet) {
+  const b = $("sync-btn"); b.disabled = true; if (!quiet) $("sync-txt").textContent = "A atualizar do Meta…";
+  try {
+    const { data, error } = await sb.functions.invoke("meta-sync", { body: {} });
+    if (error) throw error;
+    await loadAll();
+  } catch (e) {
+    try { await loadAll(); } catch (_) {}
+  }
+  b.disabled = false; renderAll();
+}
+$("sync-btn").addEventListener("click", () => syncNow(false));
+
+/* ---------------- Seguimento ---------------- */
+const activeSteps = () => S.mensagens.filter((m) => m.ativo !== false && String(m.texto || "").trim()).sort((a, b) => a.ordem - b.ordem);
+function endOfTodayLisbon() {
+  const now = new Date();
+  const local = new Date(now.toLocaleString("en-US", { timeZone: TZ }));
+  const off = now.getTime() - local.getTime();
+  local.setHours(23, 59, 59, 999);
+  return local.getTime() + off;
+}
+function seguimento(l, steps, fimHoje) {
+  const c = S.contactos.get(l.id) || {};
+  const enviados = Number(c.passo) || 0;
+  const estado = c.estado || "";
+  const o = { enviados, estado, situacao: "", step: null, quando: null, hoje: false, atraso: false };
+  if (PARADO[estado]) { o.situacao = PARADO[estado]; return o; }
+  if (!steps.length) { o.situacao = "Sem mensagens configuradas"; return o; }
+  if (enviados >= steps.length) { o.situacao = "Sequência concluída"; return o; }
+  const p = steps[enviados];
+  const base = enviados === 0 ? Date.parse(l.created_time) : Date.parse(c.ultimo_envio);
+  const q = (Number.isFinite(base) ? base : Date.now()) + (enviados === 0 ? 0 : (Number(p.dias) || 0) * 864e5);
+  o.step = p; o.quando = q; o.hoje = q <= fimHoje; o.atraso = q < fimHoje - 864e5;
+  o.situacao = enviados === 0 ? "Por contactar" : p.nome;
+  return o;
+}
+
+let saveErrT;
+async function saveContacto(id, patch) {
+  const prev = S.contactos.get(id) || { lead_id: id, passo: 0, envios: {}, estado: "" };
+  const row = { ...prev, ...patch, lead_id: id, atualizado_em: new Date().toISOString() };
+  delete row.atualizado_por;
+  S.contactos.set(id, row); renderAll();
+  const { error } = await sb.from("contactos").upsert(row, { onConflict: "lead_id" });
+  $("save-err").hidden = !error;
+  if (error) { clearTimeout(saveErrT); saveErrT = setTimeout(() => { $("save-err").hidden = true; }, 8000); }
+}
+
+/* ---------------- Render ---------------- */
+function renderAll() { renderSync(); renderLeads(); renderPainel(); renderSteps(); }
+
+function renderSync() {
+  const s = S.sync;
+  const t = $("sync-txt");
+  $("sync").classList.toggle("err", !!s?.erro);
+  if (!s?.ultima) t.textContent = "Ainda não sincronizado com o Meta";
+  else if (s.erro) t.textContent = "Erro na última sincronização (" + fmtDate(s.ultima) + "): " + s.erro;
+  else t.textContent = "Meta sincronizado " + fmtDate(s.ultima);
+}
+
+function renderLeads() {
+  const steps = activeSteps(), fimHoje = endOfTodayLisbon();
+  const rows = S.leads.map((l) => ({ l, s: seguimento(l, steps, fimHoje), q: isQual(l) }));
+  const n = (f) => rows.filter(f).length;
+  const F = {
+    hoje: (r) => r.s.hoje, porcontactar: (r) => r.s.enviados === 0 && !!r.s.step, qualificados: (r) => r.q,
+    respondeu: (r) => r.s.estado === "respondeu", fechou: (r) => r.s.estado === "fechou", todos: () => true,
+  };
+  $("c-hoje").textContent = nf.format(n(F.hoje)); $("c-por").textContent = nf.format(n(F.porcontactar));
+  $("c-qual").textContent = nf.format(n(F.qualificados)); $("c-resp").textContent = nf.format(n(F.respondeu));
+  $("c-fech").textContent = nf.format(n(F.fechou)); $("c-todos").textContent = nf.format(rows.length);
+
+  const hoje = n(F.hoje), por = n(F.porcontactar);
+  const sent = $("sentence"); sent.textContent = "";
+  const b = (t) => el("b", null, t);
+  if (!rows.length) sent.textContent = "Ainda não há leads. Assim que alguém preencher o formulário, aparece aqui.";
+  else if (hoje) sent.append("Hoje há ", b(nf.format(hoje)), hoje === 1 ? " lead para contactar" : " leads para contactar", por ? [" (", nf.format(por), " ainda sem 1.º contacto)"].join("") : "", ". Carregue no botão verde de cada um para abrir o WhatsApp com a mensagem pronta.");
+  else sent.append("Está tudo em dia: ", b("nenhum lead"), " precisa de mensagem hoje.");
+
+  const q = S.q.trim().toLowerCase();
+  let vis = rows.filter(F[S.filtro] || F.todos).filter((r) => !q || [r.l.full_name, r.l.email, r.l.whatsapp].join(" ").toLowerCase().includes(q));
+  vis.sort((a, b) => S.filtro === "hoje" ? (a.s.quando ?? Infinity) - (b.s.quando ?? Infinity) : Date.parse(b.l.created_time) - Date.parse(a.l.created_time));
+  $("count").textContent = nf.format(vis.length) + " de " + nf.format(rows.length) + " leads";
+
+  const list = $("list"); list.textContent = "";
+  if (!vis.length) { list.append(el("div", "empty", S.filtro === "hoje" ? "Nenhum lead para contactar hoje." : "Nenhum lead nesta lista.")); return; }
+  for (const { l, s, q: qual } of vis) {
+    const row = el("div", "row" + (s.atraso ? " late" : s.hoje ? " due" : ""));
+    const who = el("div", "who");
+    const name = el("div", "name", l.full_name || "Sem nome");
+    if (qual) name.append(el("span", "badge q", "Qualificado"));
+    const meta = el("div", "meta");
+    meta.append(el("span", null, fmtDate(l.created_time)));
+    if (l.whatsapp) meta.append(el("span", null, l.whatsapp));
+    if (l.email) meta.append(el("span", null, l.email));
+    who.append(name, meta);
+
+    const ans = el("div", "answers");
+    for (const [lab, v] of [["Residência/CPLP", l.residencia], ["IRS 2026", l.irs], ["Efetivo", l.efetivo]]) {
+      const t = String(v ?? "").trim();
+      ans.append(el("span", "ans" + (sim(t) ? " y" : t ? " n" : ""), lab + ": " + (t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : "—")));
+    }
+
+    const seg = el("div", "seg" + (s.atraso ? " late" : s.hoje ? " due" : s.estado ? " done" : ""));
+    seg.append(el("b", null, s.situacao));
+    let sub = "";
+    if (s.quando) {
+      if (s.atraso) sub = "Em atraso desde " + fmtDay(new Date(s.quando).toISOString());
+      else if (s.hoje) sub = s.enviados === 0 ? "Enviar hoje" : "Pronto para enviar hoje";
+      else { const d = Math.ceil((s.quando - Date.now()) / 864e5); sub = "Daqui a " + d + (d === 1 ? " dia" : " dias") + " (" + fmtDay(new Date(s.quando).toISOString()) + ")"; }
+    }
+    if (s.enviados) sub += (sub ? " · " : "") + s.enviados + (s.enviados === 1 ? " mensagem enviada" : " mensagens enviadas");
+    if (sub) seg.append(el("small", null, sub));
+
+    const act = el("div", "act");
+    const ph = digits(l.whatsapp);
+    if (ph && s.step) {
+      const a = el("a", "send" + (s.hoje ? " hot" : ""));
+      const txt = fill(s.step.texto, l);
+      a.href = "https://wa.me/" + ph + "?text=" + encodeURIComponent(txt);
+      a.target = "_blank"; a.rel = "noopener"; a.title = txt;
+      a.innerHTML = WA_ICON; a.append(document.createTextNode(s.enviados === 0 ? "Enviar 1.º contacto" : "Enviar " + s.step.nome));
+      const nStep = s.enviados + 1;
+      a.addEventListener("click", () => {
+        const prev = S.contactos.get(l.id) || {};
+        const agora = new Date().toISOString();
+        saveContacto(l.id, { passo: nStep, ultimo_envio: agora, envios: { ...(prev.envios || {}), [nStep]: agora } });
+      });
+      act.append(a);
+    } else if (ph) {
+      const a = el("a", "send"); a.href = "https://wa.me/" + ph; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = WA_ICON; a.append(document.createTextNode("Abrir conversa")); act.append(a);
+    }
+    const sel = el("select"); sel.setAttribute("aria-label", "Estado de " + (l.full_name || "lead"));
+    for (const [v, t] of ESTADOS) sel.append(new Option(t, v));
+    sel.value = s.estado; sel.addEventListener("change", () => saveContacto(l.id, { estado: sel.value }));
+    act.append(sel);
+    if (s.enviados > 0) {
+      const u = el("button", "btn link", "Anular último envio"); u.type = "button";
+      u.addEventListener("click", () => {
+        const prev = S.contactos.get(l.id) || {}; const k = s.enviados - 1; const env = { ...(prev.envios || {}) }; delete env[s.enviados];
+        saveContacto(l.id, { passo: k, ultimo_envio: k > 0 ? (env[k] || prev.ultimo_envio) : null, envios: env });
+      });
+      act.append(u);
+    }
+    row.append(who, ans, seg, act);
+    list.append(row);
+  }
+}
+
+document.querySelectorAll("#filters .chip").forEach((c) => c.addEventListener("click", () => {
+  S.filtro = c.dataset.f;
+  document.querySelectorAll("#filters .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  renderLeads();
+}));
+$("q").addEventListener("input", (e) => { S.q = e.target.value; renderLeads(); });
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+  for (const id of ["leads", "painel", "mensagens"]) $("tab-" + id).hidden = id !== t.dataset.tab;
+  if (t.dataset.tab === "painel") renderPainel();
+}));
+
+/* ---------------- Painel ---------------- */
+function renderPainel() {
+  if ($("tab-painel").hidden) return;
+  const L = S.leads, total = L.length, qual = L.filter(isQual).length;
+  const inv = S.dias.reduce((a, d) => a + Number(d.investimento || 0), 0);
+  const imp = S.dias.reduce((a, d) => a + Number(d.impressoes || 0), 0);
+  const cli = S.dias.reduce((a, d) => a + Number(d.cliques || 0), 0);
+  const t = L.map((l) => Date.parse(l.created_time)).filter(Number.isFinite);
+  const now = Date.now(), ult = t.filter((x) => now - x < 7 * 864e5).length, ant = t.filter((x) => now - x >= 7 * 864e5 && now - x < 14 * 864e5).length;
+  $("k-total").textContent = nf.format(total);
+  $("k-total-s").textContent = t.length ? "Desde " + fmtDay(new Date(Math.min(...t)).toISOString()) : "";
+  $("k-qual").textContent = nf.format(qual); $("k-qual-s").textContent = pf(total ? qual / total : 0) + " do total";
+  $("k-7d").textContent = nf.format(ult); $("k-7d-s").textContent = (ult - ant > 0 ? "+" : "") + nf.format(ult - ant) + " vs 7 dias anteriores";
+  $("k-inv").textContent = money(inv); $("k-inv-s").textContent = nf.format(cli) + " cliques · " + nf.format(imp) + " impressões";
+  $("k-cpl").textContent = total ? money(inv / total) : "—"; $("k-cplq").textContent = qual ? money(inv / qual) : "—";
+
+  // por dia
+  const byDay = new Map();
+  for (const l of L) { const k = dayKey(Date.parse(l.created_time)); const r = byDay.get(k) || { q: 0, o: 0, inv: 0 }; isQual(l) ? r.q++ : r.o++; byDay.set(k, r); }
+  for (const d of S.dias) { const r = byDay.get(d.dia) || { q: 0, o: 0, inv: 0 }; r.inv += Number(d.investimento || 0); byDay.set(d.dia, r); }
+  const keys = [...byDay.keys()].sort(); const days = [];
+  if (keys.length) for (let d = new Date(keys[0] + "T00:00:00Z"); d <= new Date(keys.at(-1) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1)) { const k = d.toISOString().slice(0, 10); days.push({ k, ...(byDay.get(k) || { q: 0, o: 0, inv: 0 }) }); }
+  barChart($("chart-dia"), days.map((d) => ({ label: new Date(d.k + "T00:00:00Z").toLocaleDateString("pt-PT", { timeZone: "UTC", day: "2-digit", month: "2-digit" }),
+    parts: [d.q, d.o], tip: [new Date(d.k + "T00:00:00Z").toLocaleDateString("pt-PT", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }),
+      "Qualificados: " + d.q, "Outros: " + d.o, "Investimento: " + money(d.inv), "Custo por lead: " + (d.q + d.o ? money(d.inv / (d.q + d.o)) : "—")] })), 210);
+
+  // por hora
+  const hrs = Array.from({ length: 24 }, () => 0);
+  for (const x of t) hrs[Number(new Date(x).toLocaleString("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }))]++;
+  barChart($("chart-hora"), hrs.map((v, h) => ({ label: h % 3 === 0 ? h + "h" : "", parts: [v, 0], tip: [String(h).padStart(2, "0") + ":00–" + String(h).padStart(2, "0") + ":59", "Leads: " + v] })), 160);
+
+  // plataformas
+  const pl = $("plat"); pl.textContent = "";
+  const tl = S.plats.reduce((a, p) => a + Number(p.leads || 0), 0);
+  const nameP = (p) => ({ instagram: "Instagram", facebook: "Facebook", audience_network: "Audience Network", messenger: "Messenger" }[p] || p);
+  if (!S.plats.length) pl.append(el("p", "note", "Sem dados da campanha ainda."));
+  for (const p of [...S.plats].sort((a, b) => b.leads - a.leads)) {
+    const inv = Number(p.investimento || 0), ld = Number(p.leads || 0);
+    bar(pl, nameP(p.plataforma), nf.format(ld) + (ld === 1 ? " lead · " : " leads · ") + money(inv) + " · " + (ld ? money(inv / ld) : "—") + " por lead", tl ? ld / tl : 0);
+  }
+  // perguntas
+  const pg = $("perg"); pg.textContent = "";
+  for (const [lab, k] of [["Tem título de residência / CPLP válido", "residencia"], ["Já declarou o IRS de 2026", "irs"], ["É efetivo no trabalho", "efetivo"]]) {
+    const s = L.filter((l) => sim(l[k])).length;
+    bar(pg, lab, pf(total ? s / total : 0) + " · " + s + " Sim / " + (total - s) + " Não", total ? s / total : 0);
+  }
+}
+function bar(host, name, val, pct) {
+  const r = el("div", "bar"); r.append(el("span", null, name), el("span", "x", val));
+  const tr = el("div", "track"), f = el("div", "fill"); f.style.width = (Math.max(0, Math.min(1, pct)) * 100).toFixed(1) + "%"; tr.append(f); r.append(tr); host.append(r);
+}
+function barChart(host, data, H) {
+  host.textContent = "";
+  if (!data.length) { host.append(el("p", "note", "Sem dados ainda.")); return; }
+  const W = Math.max(280, host.clientWidth || 600), m = { t: 8, r: 4, b: 22, l: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = Math.max(1, ...data.map((d) => d.parts[0] + d.parts[1]));
+  const step = iw / data.length, bw = Math.max(2, Math.min(28, step * 0.7));
+  const NS = "http://www.w3.org/2000/svg", mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Gráfico de barras" });
+  const ticks = max <= 4 ? Array.from({ length: max + 1 }, (_, i) => i) : [0, Math.round(max / 2), max];
+  for (const v of ticks) {
+    const y = m.t + ih - (v / max) * ih;
+    svg.append(mk("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "var(--line)" }));
+    const tx = mk("text", { x: m.l - 6, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 }); tx.textContent = v; svg.append(tx);
+  }
+  const tip = el("div", "tip"); tip.hidden = true;
+  const lblEvery = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(iw / 44))));
+  data.forEach((d, i) => {
+    const x = m.l + i * step + (step - bw) / 2; let y = m.t + ih;
+    [["var(--accent)", d.parts[0]], ["var(--line)", d.parts[1]]].forEach(([c, v]) => { if (!v) return; const h = (v / max) * ih; y -= h; svg.append(mk("rect", { x, y, width: bw, height: h, rx: Math.min(3, bw / 2), fill: c })); });
+    if (d.label && (i % lblEvery === 0)) { const tx = mk("text", { x: x + bw / 2, y: H - 6, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11 }); tx.textContent = d.label; svg.append(tx); }
+    const hit = mk("rect", { x: m.l + i * step, y: m.t, width: step, height: ih, fill: "transparent" });
+    const showTip = (ev) => {
+      tip.textContent = ""; d.tip.forEach((t, j) => tip.append(el("div", j ? null : "h", t))); tip.hidden = false;
+      const r = host.getBoundingClientRect(); let lx = ev.clientX - r.left + 12; if (lx + tip.offsetWidth > r.width) lx = ev.clientX - r.left - tip.offsetWidth - 12;
+      tip.style.left = Math.max(0, lx) + "px"; tip.style.top = Math.max(0, ev.clientY - r.top - tip.offsetHeight - 8) + "px";
+    };
+    hit.addEventListener("pointermove", showTip); hit.addEventListener("pointerdown", showTip); hit.addEventListener("pointerleave", () => { tip.hidden = true; });
+    svg.append(hit);
+  });
+  host.append(svg, tip);
+}
+let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(renderPainel, 150); });
+
+/* ---------------- Mensagens ---------------- */
+let draft = null, dirty = false, removed = new Set();
+const exemplo = { full_name: "Maria Silva" };
+function markDirty() { dirty = true; $("save-steps").disabled = false; $("steps-msg").className = "msg"; $("steps-msg").textContent = "Alterações por guardar"; }
+function renderSteps(force) {
+  if (dirty && !force) return;
+  if (!force && $("steps").contains(document.activeElement)) return;
+  if (!dirty) draft = S.mensagens.map((m) => ({ ...m })).sort((a, b) => a.ordem - b.ordem);
+  const box = $("steps"); box.textContent = "";
+  draft.forEach((m, i) => {
+    const card = el("div", "step" + (m.ativo ? "" : " off"));
+    const top = el("div", "step-top"); top.append(el("span", "n", (i + 1) + "."));
+    const nome = el("input", "input"); nome.type = "text"; nome.value = m.nome; nome.setAttribute("aria-label", "Nome do passo " + (i + 1));
+    nome.addEventListener("input", () => { m.nome = nome.value; markDirty(); });
+    const lab = el("label"); const ck = el("input"); ck.type = "checkbox"; ck.checked = m.ativo !== false;
+    ck.addEventListener("change", () => { m.ativo = ck.checked; card.classList.toggle("off", !ck.checked); markDirty(); });
+    lab.append(ck, "Ligado"); top.append(nome, lab);
+    const dl = el("label");
+    if (i === 0) dl.textContent = "Enviado logo que o lead entra";
+    else { const d = el("input", "input"); d.type = "number"; d.min = 0; d.max = 60; d.value = m.dias; d.addEventListener("input", () => { m.dias = Math.max(0, Math.min(60, Math.round(Number(d.value) || 0))); markDirty(); }); dl.append(d, "dias depois da mensagem anterior"); }
+    const ta = el("textarea", "input"); ta.value = m.texto; ta.maxLength = 1500; ta.setAttribute("aria-label", "Texto do passo " + (i + 1));
+    const prev = el("div", "prev", "Exemplo: " + fill(m.texto, exemplo));
+    ta.addEventListener("input", () => { m.texto = ta.value; prev.textContent = "Exemplo: " + fill(m.texto, exemplo); markDirty(); });
+    card.append(top, dl, ta, prev);
+    if (draft.length > 1) { const rm = el("button", "btn link", "Remover este passo"); rm.type = "button"; rm.addEventListener("click", () => { if (m.id) removed.add(m.id); draft.splice(i, 1); markDirty(); renderSteps(true); }); card.append(rm); }
+    box.append(card);
+  });
+  $("add-step").disabled = draft.length >= 8;
+}
+$("add-step").addEventListener("click", () => { draft.push({ ordem: draft.length + 1, nome: "Follow-up " + draft.length, dias: 3, texto: "Olá {primeiro_nome}! ", ativo: true }); markDirty(); renderSteps(true); });
+$("save-steps").addEventListener("click", async () => {
+  $("save-steps").disabled = true; $("steps-msg").textContent = "A guardar…";
+  try {
+    if (removed.size) { const { error } = await sb.from("mensagens").delete().in("id", [...removed]); if (error) throw error; }
+    const rows = draft.map((m, i) => { const r = { ordem: i + 1, nome: (m.nome || "").trim() || "Passo " + (i + 1), dias: i === 0 ? 0 : Number(m.dias) || 0, texto: m.texto, ativo: m.ativo !== false }; if (m.id) r.id = m.id; return r; });
+    const withId = rows.filter((r) => r.id), noId = rows.filter((r) => !r.id);
+    if (withId.length) { const { error } = await sb.from("mensagens").upsert(withId); if (error) throw error; }
+    if (noId.length) { const { error } = await sb.from("mensagens").insert(noId); if (error) throw error; }
+    const r = await sb.from("mensagens").select("*").order("ordem"); S.mensagens = r.data || [];
+    removed = new Set(); dirty = false; $("steps-msg").textContent = "Mensagens guardadas"; renderAll();
+  } catch (e) { $("save-steps").disabled = false; $("steps-msg").className = "msg err"; $("steps-msg").textContent = "Não foi possível guardar: " + (e.message || e); }
+});
+</script>
+</body>
+</html>
