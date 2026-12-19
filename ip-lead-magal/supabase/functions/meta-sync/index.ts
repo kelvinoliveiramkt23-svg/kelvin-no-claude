@@ -105,14 +105,16 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const token = env("META_TOKEN");
+    const token = env("META_TOKEN") || env("META TOKEN");
     if (!token) throw new Error("Falta o segredo META_TOKEN");
 
     // Os leads leem-se com o token da página.
     let pageToken = token;
     if (env("META_PAGE_ID")) {
-      const p = await graph(env("META_PAGE_ID"), token, { fields: "access_token" });
-      if (p.access_token) pageToken = p.access_token;
+      try {
+        const p = await graph(env("META_PAGE_ID"), token, { fields: "access_token" });
+        if (p.access_token) pageToken = p.access_token;
+      } catch (_) { /* sem token de página: usa o token do utilizador do sistema */ }
     }
 
     // 1) Leads novos: desde o último guardado, menos 1 dia de margem.
