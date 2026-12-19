@@ -21,8 +21,8 @@ O repositório é público, mas não tem dados nem segredos. Os segredos ficam n
 3. **Authentication → Sign In / Providers**: desligue **Allow new users to sign up**.
    Assim ninguém cria conta sozinho.
 4. **Authentication → URL Configuration**: em **Site URL** ponha o link do site (acima).
-5. **Authentication → Users → Add user**: crie uma conta para cada pessoa
-   (o cliente e a agência), com e-mail e palavra-passe.
+5. **Authentication → Users → Add user → Send invitation**: convide cada pessoa
+   (o cliente e a agência). Cada uma recebe um e-mail, abre o link e escolhe a sua palavra-passe.
 
 ### 2. Criar o token do Meta
 O token tem de ver a **página Magal em Portugal** (217452774784013) e a **conta ANÚNCIOS KELVIN ADM 2**
@@ -55,13 +55,12 @@ O token tem de ver a **página Magal em Portugal** (217452774784013) e a **conta
    | `META_PAGE_ID` | `217452774784013` |
    | `META_FORM_IDS` | `1716838523374420` |
    | `META_CAMPAIGN_IDS` | `120249387376480539` |
-   | `CRON_SECRET` | uma palavra-passe longa inventada por si |
 
    Quando houver uma campanha ou um formulário novo, acrescente o id separado por vírgula.
 
 ### 4. Ligar a sincronização automática
-1. Abra `supabase/cron.sql` e troque `PROJETO` pelo id do projeto
-   (está no link do Supabase) e `SEGREDO` pelo mesmo `CRON_SECRET`.
+1. Abra `supabase/cron.sql` e troque `PROJETO` pelo id do projeto (está no link do Supabase).
+   A chave que protege a sincronização é gerada pelo próprio ficheiro e fica no Vault do Supabase.
 2. **SQL Editor** → cole → **Run**.
 
 ### 5. Ligar o site ao Supabase

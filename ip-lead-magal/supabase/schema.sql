@@ -75,6 +75,12 @@ create table if not exists public.sincronizacao (
 );
 insert into public.sincronizacao (id) values (1) on conflict do nothing;
 
+-- ---------- Acesso pela API (necessário quando o projeto não dá acesso automático às tabelas novas) ----------
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant select on public.leads, public.contactos, public.mensagens, public.campanha_dia, public.campanha_plataforma, public.sincronizacao to authenticated;
+grant insert, update, delete on public.contactos, public.mensagens to authenticated;
+
 -- ---------- Segurança: só quem tem conta e sessão iniciada vê os dados ----------
 alter table public.leads               enable row level security;
 alter table public.contactos           enable row level security;

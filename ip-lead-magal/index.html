@@ -305,13 +305,17 @@ $("reset-form").addEventListener("submit", async (e) => {
 $("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
 let started = false;
+// Links de convite ou de recuperação: pedir logo uma palavra-passe nova.
+const linkType = new URLSearchParams(location.hash.slice(1)).get("type") || new URLSearchParams(location.search).get("type");
+let needPassword = linkType === "invite" || linkType === "recovery";
 sb.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") { show("reset"); return; }
+  if (event === "PASSWORD_RECOVERY" || (session && needPassword)) { needPassword = false; show("reset"); return; }
   if (session && !started) start();
   if (!session && event === "SIGNED_OUT") show("login");
 });
 const { data: { session } } = await sb.auth.getSession();
 if (!session) show("login");
+else if (needPassword) { needPassword = false; show("reset"); }
 
 /* ---------------- Dados ---------------- */
 async function loadAll() {

@@ -9,9 +9,8 @@
 //   META_PAGE_ID      217452774784013  (página Magal em Portugal)
 //   META_FORM_IDS     1716838523374420 (vários separados por vírgula)
 //   META_CAMPAIGN_IDS 120249387376480539 (vários separados por vírgula)
-//   CRON_SECRET       uma palavra-passe longa à sua escolha, igual à do cron.sql
 //   GRAPH_VERSION     opcional, por omissão v23.0
-// SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem em todas as funções.
+// SUPABASE_URL e a chave de serviço já existem em todas as funções.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -85,10 +84,20 @@ const leadsOf = (actions: any[] = []) => {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
-  const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  // Chave de serviço: SUPABASE_SECRET_KEYS (atual); SUPABASE_SERVICE_ROLE_KEY só como recurso (legado, sai em 2027).
+  let serviceKey = "";
+  try { const k = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}"); serviceKey = k.default || (Object.values(k)[0] as string) || ""; } catch (_) { /* segue */ }
+  if (!serviceKey) serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+  const db = createClient(env("SUPABASE_URL"), serviceKey, { auth: { persistSession: false } });
 
-  // Só o cron (com o segredo) ou alguém com sessão iniciada no IP Lead pode pedir uma sincronização.
-  const cronOk = env("CRON_SECRET") && req.headers.get("x-cron-secret") === env("CRON_SECRET");
+  // Só o cron (com a chave guardada no Vault do Supabase) ou alguém com sessão iniciada no IP Lead
+  // pode pedir uma sincronização.
+  const cronKey = req.headers.get("x-cron-secret") || "";
+  let cronOk = false;
+  if (cronKey) {
+    const { data } = await db.rpc("iplead_cron_ok", { chave: cronKey });
+    cronOk = data === true;
+  }
   if (!cronOk) {
     const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const { data } = jwt ? await db.auth.getUser(jwt) : { data: { user: null } };
