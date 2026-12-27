@@ -101,6 +101,13 @@ a{color:var(--accent)}
 .act select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:.85rem}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
 
+.periodo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.periodo label{font-size:.85rem;color:var(--muted)}
+.periodo select,.periodo input[type=date]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.9rem}
+.periodo .range{font-size:.85rem;color:var(--muted);margin-left:auto}
+.kpi.main{border-color:var(--accent)}
+.kpi.main .v{color:var(--accent)}
+.kpi .s.ok{color:var(--ok)} .kpi .s.bad{color:var(--bad)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:12px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi .k{font-size:.8rem;color:var(--muted)}
@@ -207,12 +214,32 @@ a{color:var(--accent)}
   <!-- Painel -->
   <section class="panel" id="tab-painel" hidden>
     <div class="kpis">
-      <div class="kpi"><span class="k">Leads totais</span><span class="v" id="k-total">—</span><span class="s" id="k-total-s"></span></div>
+      <div class="kpi main"><span class="k">Custo por lead</span><span class="v" id="k-cpl">—</span><span class="s" id="k-cpl-s">No período escolhido</span></div>
+      <div class="kpi main"><span class="k">Orçamento do dia</span><span class="v" id="k-orc">—</span><span class="s" id="k-orc-s"></span></div>
+    </div>
+    <div class="periodo" id="periodo">
+      <label for="p-preset">Período</label>
+      <select id="p-preset" aria-label="Período">
+        <option value="today">Hoje</option>
+        <option value="yesterday">Ontem</option>
+        <option value="last_7d" selected>Últimos 7 dias</option>
+        <option value="last_14d">Últimos 14 dias</option>
+        <option value="last_30d">Últimos 30 dias</option>
+        <option value="this_month">Este mês</option>
+        <option value="last_month">Mês passado</option>
+        <option value="maximum">Máximo</option>
+        <option value="custom">Personalizado</option>
+      </select>
+      <span id="p-custom" hidden><input type="date" id="p-de" aria-label="De"> a <input type="date" id="p-ate" aria-label="Até"></span>
+      <span class="range" id="p-range"></span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="k">Valor gasto</span><span class="v" id="k-inv">—</span><span class="s" id="k-inv-s"></span></div>
+      <div class="kpi"><span class="k">Leads (Meta)</span><span class="v" id="k-ldm">—</span><span class="s" id="k-ldm-s"></span></div>
       <div class="kpi"><span class="k">Qualificados (3 × Sim)</span><span class="v" id="k-qual">—</span><span class="s" id="k-qual-s"></span></div>
-      <div class="kpi"><span class="k">Últimos 7 dias</span><span class="v" id="k-7d">—</span><span class="s" id="k-7d-s"></span></div>
-      <div class="kpi"><span class="k">Investimento</span><span class="v" id="k-inv">—</span><span class="s" id="k-inv-s"></span></div>
-      <div class="kpi"><span class="k">Custo por lead</span><span class="v" id="k-cpl">—</span><span class="s">Investimento ÷ leads</span></div>
-      <div class="kpi"><span class="k">Custo por lead qualificado</span><span class="v" id="k-cplq">—</span><span class="s">Investimento ÷ qualificados</span></div>
+      <div class="kpi"><span class="k">Custo por lead qualificado</span><span class="v" id="k-cplq">—</span><span class="s">Valor gasto ÷ qualificados</span></div>
+      <div class="kpi"><span class="k">Impressões</span><span class="v" id="k-imp">—</span><span class="s" id="k-imp-s"></span></div>
+      <div class="kpi"><span class="k">Cliques no link</span><span class="v" id="k-cli">—</span><span class="s" id="k-cli-s"></span></div>
     </div>
     <div class="cards">
       <div class="card wide">
@@ -223,17 +250,17 @@ a{color:var(--accent)}
       </div>
       <div class="card">
         <h2>Instagram ou Facebook</h2>
-        <p class="note">Leads, investimento e custo por lead em cada plataforma.</p>
+        <p class="note">Leads, valor gasto e custo por lead em cada plataforma, no período escolhido.</p>
         <div class="bars" id="plat"></div>
       </div>
       <div class="card">
         <h2>Respostas de qualificação</h2>
-        <p class="note">Percentagem de leads que responderam Sim a cada pergunta.</p>
+        <p class="note">Percentagem de leads do período que responderam Sim a cada pergunta.</p>
         <div class="bars" id="perg"></div>
       </div>
       <div class="card wide">
         <h2>A que horas chegam os leads</h2>
-        <p class="note">Total de leads por hora do dia (Lisboa). Ajuda a escolher quando estar disponível.</p>
+        <p class="note">Leads do período por hora do dia (Lisboa). Ajuda a escolher quando estar disponível.</p>
         <div class="chart" id="chart-hora" style="min-height:170px"></div>
       </div>
     </div>
@@ -279,7 +306,7 @@ if (!CFG.supabaseUrl || CFG.supabaseUrl.includes("PROJETO")) {
 }
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
 
-const S = { leads: [], contactos: new Map(), mensagens: [], dias: [], plats: [], sync: null, filtro: "hoje", q: "" };
+const S = { leads: [], contactos: new Map(), mensagens: [], dias: [], plats: [], platDias: [], info: [], sync: null, filtro: "hoje", q: "", periodo: "last_7d", de: "", ate: "" };
 
 /* ---------------- Autenticação ---------------- */
 function show(which) { for (const id of ["login", "reset", "app"]) $(id).hidden = id !== which; }
@@ -319,13 +346,15 @@ else if (needPassword) { needPassword = false; show("reset"); }
 
 /* ---------------- Dados ---------------- */
 async function loadAll() {
-  const [l, c, m, d, p, s] = await Promise.all([
+  const [l, c, m, d, p, s, ci, pd] = await Promise.all([
     sb.from("leads").select("*").order("created_time", { ascending: false }).limit(5000),
     sb.from("contactos").select("*"),
     sb.from("mensagens").select("*").order("ordem"),
     sb.from("campanha_dia").select("*").order("dia"),
     sb.from("campanha_plataforma").select("*"),
     sb.from("sincronizacao").select("*").eq("id", 1).maybeSingle(),
+    sb.from("campanha_info").select("*"),
+    sb.from("campanha_plataforma_dia").select("*").order("dia").limit(10000),
   ]);
   if (l.error) throw l.error;
   S.leads = l.data || [];
@@ -334,6 +363,8 @@ async function loadAll() {
   S.dias = d.data || [];
   S.plats = p.data || [];
   S.sync = s.data || null;
+  S.info = ci.error ? [] : (ci.data || []);
+  S.platDias = pd.error ? [] : (pd.data || []);
 }
 
 async function start() {
@@ -515,52 +546,123 @@ document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () 
 }));
 
 /* ---------------- Painel ---------------- */
+/* Período no estilo do Gestor de Anúncios (dias em hora de Lisboa) */
+function periodo() {
+  const hoje = dayKey(Date.now());
+  const add = (k, n) => { const d = new Date(k + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const primeiro = (k) => k.slice(0, 8) + "01";
+  const p = S.periodo;
+  if (p === "today") return [hoje, hoje];
+  if (p === "yesterday") { const o = add(hoje, -1); return [o, o]; }
+  if (p === "last_7d") return [add(hoje, -7), add(hoje, -1)];
+  if (p === "last_14d") return [add(hoje, -14), add(hoje, -1)];
+  if (p === "last_30d") return [add(hoje, -30), add(hoje, -1)];
+  if (p === "this_month") return [primeiro(hoje), hoje];
+  if (p === "last_month") { const fim = add(primeiro(hoje), -1); return [primeiro(fim), fim]; }
+  if (p === "custom" && S.de && S.ate) return S.de <= S.ate ? [S.de, S.ate] : [S.ate, S.de];
+  return ["0000-01-01", "9999-12-31"];
+}
+function fmtK(k) { return new Date(k + "T00:00:00Z").toLocaleDateString("pt-PT", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }); }
+
 function renderPainel() {
   if ($("tab-painel").hidden) return;
-  const L = S.leads, total = L.length, qual = L.filter(isQual).length;
-  const inv = S.dias.reduce((a, d) => a + Number(d.investimento || 0), 0);
-  const imp = S.dias.reduce((a, d) => a + Number(d.impressoes || 0), 0);
-  const cli = S.dias.reduce((a, d) => a + Number(d.cliques || 0), 0);
-  const t = L.map((l) => Date.parse(l.created_time)).filter(Number.isFinite);
-  const now = Date.now(), ult = t.filter((x) => now - x < 7 * 864e5).length, ant = t.filter((x) => now - x >= 7 * 864e5 && now - x < 14 * 864e5).length;
-  $("k-total").textContent = nf.format(total);
-  $("k-total-s").textContent = t.length ? "Desde " + fmtDay(new Date(Math.min(...t)).toISOString()) : "";
-  $("k-qual").textContent = nf.format(qual); $("k-qual-s").textContent = pf(total ? qual / total : 0) + " do total";
-  $("k-7d").textContent = nf.format(ult); $("k-7d-s").textContent = (ult - ant > 0 ? "+" : "") + nf.format(ult - ant) + " vs 7 dias anteriores";
-  $("k-inv").textContent = money(inv); $("k-inv-s").textContent = nf.format(cli) + " cliques · " + nf.format(imp) + " impressões";
-  $("k-cpl").textContent = total ? money(inv / total) : "—"; $("k-cplq").textContent = qual ? money(inv / qual) : "—";
+  const [de, ate] = periodo();
+  const inP = (k) => k >= de && k <= ate;
+  const L = S.leads.filter((l) => inP(dayKey(Date.parse(l.created_time))));
+  const D = S.dias.filter((d) => inP(d.dia));
+  const total = L.length, qual = L.filter(isQual).length;
+  const inv = D.reduce((a, d) => a + Number(d.investimento || 0), 0);
+  const imp = D.reduce((a, d) => a + Number(d.impressoes || 0), 0);
+  const cli = D.reduce((a, d) => a + Number(d.cliques || 0), 0);
+  const ldm = D.reduce((a, d) => a + Number(d.leads || 0), 0);
+  const leadsCpl = ldm || total;
+
+  // período anterior com o mesmo número de dias, para comparar
+  const nd = de === "0000-01-01" ? 0 : Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
+  let prevCpl = null;
+  if (nd) {
+    const pDe = new Date(Date.parse(de) - nd * 864e5).toISOString().slice(0, 10), pAte = new Date(Date.parse(de) - 864e5).toISOString().slice(0, 10);
+    const PD = S.dias.filter((d) => d.dia >= pDe && d.dia <= pAte);
+    const pInv = PD.reduce((a, d) => a + Number(d.investimento || 0), 0), pLd = PD.reduce((a, d) => a + Number(d.leads || 0), 0);
+    if (pLd) prevCpl = pInv / pLd;
+  }
+
+  $("p-range").textContent = de === "0000-01-01" ? "Todo o período" : (de === ate ? fmtK(de) : fmtK(de) + " – " + fmtK(ate));
+  $("k-cpl").textContent = leadsCpl ? money(inv / leadsCpl) : "—";
+  const cs = $("k-cpl-s"); cs.className = "s";
+  if (leadsCpl && prevCpl) {
+    const ch = (inv / leadsCpl - prevCpl) / prevCpl;
+    cs.textContent = (ch > 0 ? "+" : "") + pf(ch) + " vs período anterior (" + money(prevCpl) + ")";
+    cs.className = "s " + (ch <= 0 ? "ok" : "bad");
+  } else cs.textContent = "Valor gasto ÷ leads do Meta";
+
+  const ativos = S.info.filter((c) => c.orcamento_diario != null);
+  const orc = ativos.reduce((a, c) => a + Number(c.orcamento_diario || 0), 0);
+  const gastoHoje = S.dias.filter((d) => d.dia === dayKey(Date.now())).reduce((a, d) => a + Number(d.investimento || 0), 0);
+  $("k-orc").textContent = ativos.length ? money(orc) : "—";
+  const estados = [...new Set(S.info.map((c) => c.estado).filter(Boolean))];
+  const nomeEstado = { ACTIVE: "Ativa", PAUSED: "Pausada", CAMPAIGN_PAUSED: "Pausada", ARCHIVED: "Arquivada", DELETED: "Apagada", IN_PROCESS: "Em processamento", WITH_ISSUES: "Com problemas" };
+  $("k-orc-s").textContent = ativos.length ? "Gasto hoje: " + money(gastoHoje) + (estados.length ? " · " + estados.map((e) => nomeEstado[e] || e).join(", ") : "") : "Aguarda a próxima sincronização com o Meta";
+
+  $("k-inv").textContent = money(inv); $("k-inv-s").textContent = nd ? nd + (nd === 1 ? " dia" : " dias") + (nd ? " · média " + money(inv / nd) + "/dia" : "") : "";
+  $("k-ldm").textContent = nf.format(ldm); $("k-ldm-s").textContent = nf.format(total) + " no IP Lead";
+  $("k-qual").textContent = nf.format(qual); $("k-qual-s").textContent = pf(total ? qual / total : 0) + " dos leads";
+  $("k-cplq").textContent = qual ? money(inv / qual) : "—";
+  $("k-imp").textContent = nf.format(imp); $("k-imp-s").textContent = imp ? "CPM " + money(inv / imp * 1000) : "";
+  $("k-cli").textContent = nf.format(cli); $("k-cli-s").textContent = imp ? "CTR " + new Intl.NumberFormat("pt-PT", { style: "percent", maximumFractionDigits: 2 }).format(cli / imp) + (cli ? " · CPC " + money(inv / cli) : "") : "";
 
   // por dia
   const byDay = new Map();
   for (const l of L) { const k = dayKey(Date.parse(l.created_time)); const r = byDay.get(k) || { q: 0, o: 0, inv: 0 }; isQual(l) ? r.q++ : r.o++; byDay.set(k, r); }
-  for (const d of S.dias) { const r = byDay.get(d.dia) || { q: 0, o: 0, inv: 0 }; r.inv += Number(d.investimento || 0); byDay.set(d.dia, r); }
+  for (const d of D) { const r = byDay.get(d.dia) || { q: 0, o: 0, inv: 0 }; r.inv += Number(d.investimento || 0); byDay.set(d.dia, r); }
   const keys = [...byDay.keys()].sort(); const days = [];
-  if (keys.length) for (let d = new Date(keys[0] + "T00:00:00Z"); d <= new Date(keys.at(-1) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1)) { const k = d.toISOString().slice(0, 10); days.push({ k, ...(byDay.get(k) || { q: 0, o: 0, inv: 0 }) }); }
+  const ini = de === "0000-01-01" ? keys[0] : de, fim = ate === "9999-12-31" ? keys.at(-1) : (ate > dayKey(Date.now()) ? dayKey(Date.now()) : ate);
+  if (ini && fim) for (let d = new Date(ini + "T00:00:00Z"); d <= new Date(fim + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1)) { const k = d.toISOString().slice(0, 10); days.push({ k, ...(byDay.get(k) || { q: 0, o: 0, inv: 0 }) }); }
   barChart($("chart-dia"), days.map((d) => ({ label: new Date(d.k + "T00:00:00Z").toLocaleDateString("pt-PT", { timeZone: "UTC", day: "2-digit", month: "2-digit" }),
     parts: [d.q, d.o], tip: [new Date(d.k + "T00:00:00Z").toLocaleDateString("pt-PT", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }),
-      "Qualificados: " + d.q, "Outros: " + d.o, "Investimento: " + money(d.inv), "Custo por lead: " + (d.q + d.o ? money(d.inv / (d.q + d.o)) : "—")] })), 210);
+      "Qualificados: " + d.q, "Outros: " + d.o, "Valor gasto: " + money(d.inv), "Custo por lead: " + (d.q + d.o ? money(d.inv / (d.q + d.o)) : "—")] })), 210);
 
   // por hora
+  const t = L.map((l) => Date.parse(l.created_time)).filter(Number.isFinite);
   const hrs = Array.from({ length: 24 }, () => 0);
   for (const x of t) hrs[Number(new Date(x).toLocaleString("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }))]++;
   barChart($("chart-hora"), hrs.map((v, h) => ({ label: h % 3 === 0 ? h + "h" : "", parts: [v, 0], tip: [String(h).padStart(2, "0") + ":00–" + String(h).padStart(2, "0") + ":59", "Leads: " + v] })), 160);
 
-  // plataformas
+  // plataformas (por dia quando existe; senão o total guardado)
   const pl = $("plat"); pl.textContent = "";
-  const tl = S.plats.reduce((a, p) => a + Number(p.leads || 0), 0);
-  const nameP = (p) => ({ instagram: "Instagram", facebook: "Facebook", audience_network: "Audience Network", messenger: "Messenger" }[p] || p);
-  if (!S.plats.length) pl.append(el("p", "note", "Sem dados da campanha ainda."));
-  for (const p of [...S.plats].sort((a, b) => b.leads - a.leads)) {
-    const inv = Number(p.investimento || 0), ld = Number(p.leads || 0);
-    bar(pl, nameP(p.plataforma), nf.format(ld) + (ld === 1 ? " lead · " : " leads · ") + money(inv) + " · " + (ld ? money(inv / ld) : "—") + " por lead", tl ? ld / tl : 0);
+  let rows;
+  if (S.platDias.length) {
+    const agg = new Map();
+    for (const r of S.platDias.filter((r) => inP(r.dia))) { const a = agg.get(r.plataforma) || { plataforma: r.plataforma, investimento: 0, leads: 0 }; a.investimento += Number(r.investimento || 0); a.leads += Number(r.leads || 0); agg.set(r.plataforma, a); }
+    rows = [...agg.values()];
+  } else rows = S.plats;
+  const tl = rows.reduce((a, p) => a + Number(p.leads || 0), 0);
+  const nameP = (p) => ({ instagram: "Instagram", facebook: "Facebook", audience_network: "Audience Network", messenger: "Messenger", threads: "Threads" }[p] || p);
+  if (!rows.length) pl.append(el("p", "note", "Sem dados neste período."));
+  for (const p of [...rows].sort((a, b) => b.leads - a.leads)) {
+    const iv = Number(p.investimento || 0), ld = Number(p.leads || 0);
+    bar(pl, nameP(p.plataforma), nf.format(ld) + (ld === 1 ? " lead · " : " leads · ") + money(iv) + " · " + (ld ? money(iv / ld) : "—") + " por lead", tl ? ld / tl : 0);
   }
   // perguntas
   const pg = $("perg"); pg.textContent = "";
   for (const [lab, k] of [["Tem título de residência / CPLP válido", "residencia"], ["Já declarou o IRS de 2026", "irs"], ["É efetivo no trabalho", "efetivo"]]) {
-    const s = L.filter((l) => sim(l[k])).length;
-    bar(pg, lab, pf(total ? s / total : 0) + " · " + s + " Sim / " + (total - s) + " Não", total ? s / total : 0);
+    const sN = L.filter((l) => sim(l[k])).length;
+    bar(pg, lab, pf(total ? sN / total : 0) + " · " + sN + " Sim / " + (total - sN) + " Não", total ? sN / total : 0);
   }
 }
+function setupPeriodo() {
+  const sel = $("p-preset"), cust = $("p-custom"), de = $("p-de"), ate = $("p-ate");
+  try { const v = localStorage.getItem("iplead-periodo"); if (v) { const o = JSON.parse(v); S.periodo = o.p || S.periodo; S.de = o.de || ""; S.ate = o.ate || ""; } } catch (_) {}
+  sel.value = S.periodo; cust.hidden = S.periodo !== "custom"; de.value = S.de; ate.value = S.ate;
+  const guardar = () => { try { localStorage.setItem("iplead-periodo", JSON.stringify({ p: S.periodo, de: S.de, ate: S.ate })); } catch (_) {} renderPainel(); };
+  sel.addEventListener("change", () => {
+    S.periodo = sel.value; cust.hidden = S.periodo !== "custom";
+    if (S.periodo === "custom" && !S.de) { const [a, b] = (() => { const h = dayKey(Date.now()); const d = new Date(h + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return [d.toISOString().slice(0, 10), h]; })(); S.de = a; S.ate = b; de.value = a; ate.value = b; }
+    guardar();
+  });
+  for (const inp of [de, ate]) inp.addEventListener("change", () => { if (!inp.value || !inp.validity.valid) return; S.de = de.value; S.ate = ate.value; guardar(); });
+}
+setupPeriodo();
 function bar(host, name, val, pct) {
   const r = el("div", "bar"); r.append(el("span", null, name), el("span", "x", val));
   const tr = el("div", "track"), f = el("div", "fill"); f.style.width = (Math.max(0, Math.min(1, pct)) * 100).toFixed(1) + "%"; tr.append(f); r.append(tr); host.append(r);

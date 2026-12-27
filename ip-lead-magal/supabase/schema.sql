@@ -67,6 +67,29 @@ create table if not exists public.campanha_plataforma (
   primary key (campaign_id, plataforma)
 );
 
+-- Orçamento e estado de cada campanha (escritos pela sincronização)
+create table if not exists public.campanha_info (
+  campaign_id      text primary key,
+  nome             text,
+  estado           text,
+  orcamento_diario numeric,
+  orcamento_total  numeric,
+  moeda            text,
+  atualizado_em    timestamptz not null default now()
+);
+
+-- Resultados por plataforma e por dia, para o filtro de datas
+create table if not exists public.campanha_plataforma_dia (
+  campaign_id  text not null,
+  dia          date not null,
+  plataforma   text not null,
+  investimento numeric not null default 0,
+  impressoes   int not null default 0,
+  cliques      int not null default 0,
+  leads        int not null default 0,
+  primary key (campaign_id, dia, plataforma)
+);
+
 create table if not exists public.sincronizacao (
   id         int primary key default 1 check (id = 1),
   ultima     timestamptz,
@@ -78,7 +101,7 @@ insert into public.sincronizacao (id) values (1) on conflict do nothing;
 -- ---------- Acesso pela API (necessário quando o projeto não dá acesso automático às tabelas novas) ----------
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to service_role;
-grant select on public.leads, public.contactos, public.mensagens, public.campanha_dia, public.campanha_plataforma, public.sincronizacao to authenticated;
+grant select on public.leads, public.contactos, public.mensagens, public.campanha_dia, public.campanha_plataforma, public.campanha_info, public.campanha_plataforma_dia, public.sincronizacao to authenticated;
 grant insert, update, delete on public.contactos, public.mensagens to authenticated;
 
 -- ---------- Segurança: só quem tem conta e sessão iniciada vê os dados ----------
@@ -88,11 +111,13 @@ alter table public.mensagens           enable row level security;
 alter table public.campanha_dia        enable row level security;
 alter table public.campanha_plataforma enable row level security;
 alter table public.sincronizacao       enable row level security;
+alter table public.campanha_info       enable row level security;
+alter table public.campanha_plataforma_dia enable row level security;
 
 do $$
 declare t text;
 begin
-  foreach t in array array['leads','contactos','mensagens','campanha_dia','campanha_plataforma','sincronizacao'] loop
+  foreach t in array array['leads','contactos','mensagens','campanha_dia','campanha_plataforma','campanha_info','campanha_plataforma_dia','sincronizacao'] loop
     execute format('drop policy if exists "ler com sessao" on public.%I', t);
     execute format('create policy "ler com sessao" on public.%I for select to authenticated using (true)', t);
   end loop;

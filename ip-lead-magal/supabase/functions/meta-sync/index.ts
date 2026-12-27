@@ -147,6 +147,28 @@ Deno.serve(async (req) => {
         })), { onConflict: "campaign_id,dia" });
         if (error) throw error;
       }
+      // Orçamento e estado da campanha (o Meta devolve o orçamento em cêntimos)
+      const info = await graph(cid, token, { fields: "name,effective_status,daily_budget,lifetime_budget,account_id" });
+      const moeda = dias[0]?.account_currency || "EUR";
+      {
+        const { error } = await db.from("campanha_info").upsert({
+          campaign_id: cid, nome: info.name ?? null, estado: info.effective_status ?? null,
+          orcamento_diario: info.daily_budget != null ? Number(info.daily_budget) / 100 : null,
+          orcamento_total: info.lifetime_budget != null && Number(info.lifetime_budget) > 0 ? Number(info.lifetime_budget) / 100 : null,
+          moeda, atualizado_em: new Date().toISOString(),
+        }, { onConflict: "campaign_id" });
+        if (error) throw error;
+      }
+      // Plataformas por dia (para o filtro de datas do painel)
+      const platDias = await graphAll(`${cid}/insights`, token, { fields, breakdowns: "publisher_platform", time_increment: "1", date_preset: "maximum", limit: "500" });
+      if (platDias.length) {
+        const { error } = await db.from("campanha_plataforma_dia").upsert(platDias.map((d) => ({
+          campaign_id: cid, dia: d.date_start, plataforma: d.publisher_platform,
+          investimento: Number(d.spend) || 0, impressoes: Number(d.impressions) || 0,
+          cliques: Number(d.inline_link_clicks) || 0, leads: leadsOf(d.actions),
+        })), { onConflict: "campaign_id,dia,plataforma" });
+        if (error) throw error;
+      }
       const plats = await graphAll(`${cid}/insights`, token, { fields, breakdowns: "publisher_platform", date_preset: "maximum", limit: "50" });
       if (plats.length) {
         const { error } = await db.from("campanha_plataforma").upsert(plats.map((d) => ({
