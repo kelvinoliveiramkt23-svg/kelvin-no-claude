@@ -4,7 +4,7 @@ window.IPLEAD = {
   supabaseUrl: "",   // ex.: https://xxxx.supabase.co
   supabaseKey: "",   // chave pública "anon" (NUNCA a service_role)
   agenda: "",        // link da agenda (Google Calendar ou Calendly)
-  whatsapp: "",      // ex.: 351912345678
+  whatsapp: "351910050460",      // ex.: 351912345678
   responsavel: "Kelvin Marketing", // nome legal que aparece na política de privacidade
   nif: "",
   morada: "",

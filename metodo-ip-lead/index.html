@@ -194,7 +194,7 @@ img,video{max-width:100%;display:block}a{color:inherit}
 @media(min-width:900px){.dgr{grid-template-columns:1fr 1fr;gap:72px;align-items:center}}
 </style>
 <section class="dg band dark" id="diagnostico" style="background:radial-gradient(110% 120% at 12% 10%,#148f83,#0b5a53 50%,#06302c)"><div class="w dgr">
- <div><h2>O próximo cliente do seu stand já está à procura.</h2><p class="lead">Responda a 5 perguntas rápidas. Se o método fizer sentido para o seu stand, escolhe a hora do diagnóstico logo a seguir.</p></div>
+ <div><h2>O próximo cliente do seu stand já está à procura.</h2><p class="lead">Responda a 5 perguntas rápidas. Se o método fizer sentido para o seu stand, marcamos o diagnóstico pelo WhatsApp.</p></div>
  <form class="f" id="f" novalidate></form>
 </div></section>
 </div>
@@ -214,7 +214,7 @@ img,video{max-width:100%;display:block}a{color:inherit}
  <h2>Que dados recolhemos</h2><p>Nome, nome do stand, concelho, WhatsApp e as respostas do formulário. Registamos também o anúncio de onde veio. Se aceitar os cookies de publicidade, o Meta recebe a informação de que visitou a página e pediu o diagnóstico.</p>
  <h2>Para quê e com que fundamento</h2><p>Para o contactar e marcar o diagnóstico que pediu (diligências pré-contratuais a seu pedido). Para medir os anúncios, só com o seu consentimento.</p>
  <h2>Durante quanto tempo</h2><p>Guardamos os dados até 12 meses depois do último contacto, salvo se se tornar cliente.</p>
- <h2>Com quem partilhamos</h2><p>Com os fornecedores que alojam a página e a base de dados e, se consentir, com a Meta Platforms Ireland Ltd. Não vendemos dados.</p>
+ <h2>Com quem partilhamos</h2><p>O pedido é enviado pelo WhatsApp, serviço da Meta. Partilhamos dados também com os fornecedores que alojam a página e, se consentir nos cookies, com a Meta Platforms Ireland Ltd. Não vendemos dados.</p>
  <h2>Os seus direitos</h2><p>Pode pedir acesso, correção, eliminação, limitação ou portabilidade, opor-se ao tratamento e retirar o consentimento a qualquer momento, pelo contacto acima. Pode também apresentar queixa à Comissão Nacional de Proteção de Dados (cnpd.pt).</p>
  <p style="margin-top:24px"><button class="btn d" type="button" id="reck">Rever a escolha de cookies</button></p>
 </div></main>
@@ -288,38 +288,47 @@ $('play').onclick=()=>{const v=document.createElement('video');v.src='apresentac
 
 /* formulário por passos */
 const FQ=[['fin','Vende carros com financiamento?',['Sim, a maior parte','Algumas vezes','Ainda não']],['stock','Quantos carros tem em stock?',['Menos de 20','20 a 50','51 a 300','Mais de 300']],['ads','Já faz anúncios no Facebook ou Instagram?',['Sim, todos os meses','Já fiz, mas parei','Nunca fiz']],['resp','Quem responde aos pedidos no próprio dia?',['Eu','Um vendedor ou a equipa','Ninguém em concreto']],['inv','Está disponível para investir em anúncios todos os meses?',['Sim','Quero perceber primeiro','Não']]];
+const WA=!!C.whatsapp&&!(C.supabaseUrl&&C.supabaseKey);
 let s0={n:0,a:{},c:{}},t0=Date.now(),busy=false;
 const nivel=a=>a.inv=='Não'||(a.stock=='Menos de 20'&&a.fin=='Ainda não')?'C':a.fin=='Sim, a maior parte'&&a.stock!='Menos de 20'&&a.resp!='Ninguém em concreto'&&a.inv=='Sim'?'A':'B';
+const GO=WA?'Enviar pelo WhatsApp':'Pedir o diagnóstico gratuito';
 const form=foc=>{const f=$('f'),n=s0.n,b=`<div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${n}"><i style="width:${8+n*18}%"></i></div>`;
 if(n<5){const [k,q,o]=FQ[n];f.innerHTML=b+`<fieldset><legend tabindex="-1" id="lg">${q}</legend><div class="op">${o.map(x=>`<button type="button" data-v="${x}" aria-pressed="${s0.a[k]==x}">${x}</button>`).join('')}</div></fieldset>`+(n?'<button class="bk" type="button" id="bk">Voltar</button>':'')}
 else{const c=s0.c,I=(id,l,t,ac,ph)=>`<label for="${id}">${l}<input id="${id}" name="${id}" type="${t}" autocomplete="${ac}" placeholder="${ph}" value="${esc(c[id]||'')}"></label>`;
-f.innerHTML=b+`<div class="q" tabindex="-1" id="lg">Para onde enviamos a confirmação?</div>`+I('nome','O seu nome','text','name','')+I('stand','Nome do stand','text','organization','')+I('concelho','Concelho','text','address-level2','')+I('tel','WhatsApp','tel','tel','912 345 678')+`<div class="hp" aria-hidden="true"><label>Site<input id="site" name="site" tabindex="-1" autocomplete="off"></label></div><p class="er" id="er" role="alert"></p><button class="btn d" type="submit" id="go">Pedir o diagnóstico gratuito</button><small>Usamos estes dados só para o contactar sobre o diagnóstico. Leia a <a href="#privacidade">política de privacidade</a>.</small><button class="bk" type="button" id="bk">Voltar</button>`}
+f.innerHTML=b+`<div class="q" tabindex="-1" id="lg">${WA?'Com quem vamos falar?':'Para onde enviamos a confirmação?'}</div>`+I('nome','O seu nome','text','name','')+I('stand','Nome do stand','text','organization','')+I('concelho','Concelho','text','address-level2','')+(WA?'':I('tel','WhatsApp','tel','tel','912 345 678'))+`<div class="hp" aria-hidden="true"><label>Site<input id="site" name="site" tabindex="-1" autocomplete="off"></label></div><p class="er" id="er" role="alert"></p><button class="btn d" type="submit" id="go">${GO}</button>${WA?'<small>Abre o WhatsApp com a mensagem já escrita. É só carregar em enviar.</small>':''}<small>Usamos estes dados só para o contactar sobre o diagnóstico. Leia a <a href="#privacidade">política de privacidade</a>.</small><button class="bk" type="button" id="bk">Voltar</button>`}
 if(foc)$('lg').focus({preventScroll:true})};
 form();
 $('f').onclick=e=>{const o=e.target.closest('[data-v]');if(o){if(!s0.n)ev('FormularioIniciado',{},0,1);s0.a[FQ[s0.n][0]]=o.dataset.v;s0.n++;form(1)}else if(e.target.id=='bk'){s0.n--;form(1)}};
-$('f').oninput=e=>{if(e.target.id!='site')s0.c[e.target.id]=e.target.value;e.target.removeAttribute('aria-invalid')};
+$('f').oninput=e=>{if(e.target.id!='site')s0.c[e.target.id]=e.target.value;e.target.removeAttribute('aria-invalid');if($('er'))$('er').textContent=''};
 const tel=v=>{let d=String(v||'').replace(/[^\d+]/g,'').replace(/^00/,'+');if(/^9[1236]\d{7}$/.test(d))return '+351'+d;if(/^3519\d{8}$/.test(d))d='+'+d;return /^\+3519[1236]\d{7}$/.test(d)||(/^\+(?!351)\d{8,15}$/.test(d))?d:''};
-$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const c=s0.c,bad=['nome','stand','concelho'].filter(k=>!(c[k]||'').trim()||c[k].trim().length<2),num=tel(c.tel);if(!num)bad.push('tel');
-['nome','stand','concelho','tel'].forEach(k=>bad.includes(k)?$(k).setAttribute('aria-invalid','true'):$(k).removeAttribute('aria-invalid'));
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const c=s0.c,bad=['nome','stand','concelho'].filter(k=>!(c[k]||'').trim()||c[k].trim().length<2),num=WA?'':tel(c.tel);if(!WA&&!num)bad.push('tel');
+['nome','stand','concelho','tel'].forEach(k=>$(k)&&(bad.includes(k)?$(k).setAttribute('aria-invalid','true'):$(k).removeAttribute('aria-invalid')));
 if(bad.length){$('er').textContent=bad[0]=='tel'?'Confirme o número de WhatsApp.':'Falta preencher um campo.';$(bad[0]).focus();return}
 if($('site').value||Date.now()-t0<4000)return;
 const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),n=nivel(s0.a),r={id_evento:id,nome:c.nome.trim(),stand:c.stand.trim(),concelho:c.concelho.trim(),whatsapp:num,financiamento:s0.a.fin,stock:s0.a.stock,anuncios:s0.a.ads,quem_responde:s0.a.resp,investimento:s0.a.inv,nivel:n,variante:Q.get('v')||'base'};
 ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>r[k]=Q.get(k));
 busy=true;$('go').textContent='A enviar…';let test=false;
-try{if(C.supabaseUrl&&C.supabaseKey){const x=await fetch(C.supabaseUrl.replace(/\/$/,'')+'/rest/v1/pedidos_diagnostico',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseKey,Authorization:'Bearer '+C.supabaseKey,Prefer:'return=minimal'},body:JSON.stringify(r)});if(!x.ok)throw 0}else test=true}
-catch(_){busy=false;$('go').textContent='Pedir o diagnóstico gratuito';$('er').textContent='Não conseguimos enviar. Verifique a ligação e tente outra vez.';return}
-busy=false;ev('Lead',{content_name:'diagnostico',nivel:n},id);if(n!='C')ev('LeadQualificado',{nivel:n},id+'q',1);
-fim(r,test);s0={n:0,a:{},c:{}};form();location.hash='obrigado'};
+try{if(C.supabaseUrl&&C.supabaseKey){const x=await fetch(C.supabaseUrl.replace(/\/$/,'')+'/rest/v1/pedidos_diagnostico',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseKey,Authorization:'Bearer '+C.supabaseKey,Prefer:'return=minimal'},body:JSON.stringify(r)});if(!x.ok)throw 0}else test=!WA}
+catch(_){busy=false;$('go').textContent=GO;$('er').textContent='Não conseguimos enviar. Verifique a ligação e tente outra vez.';return}
+busy=false;if(!WA||n!='C')ev('Lead',{content_name:'diagnostico',nivel:n},id);if(n!='C')ev('LeadQualificado',{nivel:n},id+'q',1);
+fim(r,test);s0={n:0,a:{},c:{}};form();location.hash='obrigado';if(WA&&n!='C'){const u=wl(msg(r));if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>location.href=u,700);else window.open(u,'_blank','noopener')}};
 
 /* obrigado */
 const wl=t=>C.whatsapp?`https://wa.me/${C.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(t)}`:'';
+const msg=r=>WA?`Olá! Sou ${r.nome}, do ${r.stand} (${r.concelho}). Quero o diagnóstico gratuito do Método IP Lead.
+
+Vendo com financiamento: ${r.financiamento}
+Carros em stock: ${r.stock}
+Anúncios: ${r.anuncios}
+Quem responde aos pedidos: ${r.quem_responde}
+Investir todos os meses: ${r.investimento}${r.utm_content?'\n\nRef. '+r.utm_content.slice(0,40):''}`:`Olá! Sou ${r.nome}, do ${r.stand}. Acabei de pedir o diagnóstico gratuito.`;
 const fim=(r,test)=>{const p=esc(r.nome.split(' ')[0]),av=test?'<p style="background:rgba(255,255,255,.14);border-radius:12px;padding:12px 16px;margin-bottom:26px;font-size:15px">Modo de teste: o pedido não foi guardado. Falta ligar a base de dados em config.js.</p>':'';
 if(r.nivel=='C'){$('okc').innerHTML=av+`<h1>Obrigado, ${p}. Vamos ser francos consigo.</h1><p class="lead">Pelas suas respostas, o método ainda não é o melhor investimento para o seu stand neste momento. Preferimos dizer-lho já.</p><p class="lead">Entretanto, no Instagram mostramos todas as semanas o que pode melhorar sozinho.</p><div class="cta"><a class="btn" href="https://www.instagram.com/iplead.pt/">Seguir @iplead.pt</a></div>`;return}
-const w=wl(`Olá! Sou ${r.nome}, do ${r.stand}. Acabei de pedir o diagnóstico gratuito.`),b=C.agenda?`<a class="btn" id="ag" href="${esc(C.agenda)}" target="_blank" rel="noopener">Escolher a hora</a>`:'';
-$('okc').innerHTML=av+`<h1>${p}, ${b?'falta só escolher a hora.':'recebemos o seu pedido.'}</h1><p class="lead">${b?'O diagnóstico dura 20 minutos, por videochamada. Escolha o horário que lhe dá mais jeito.':'Vamos contactá-lo pelo WhatsApp para marcar os 20 minutos do diagnóstico.'}</p><div class="cta">${b}${w?`<a class="btn" id="wz" style="background:#0d7340;color:#fff" href="${esc(w)}" target="_blank" rel="noopener">Falar já no WhatsApp</a>`:''}</div><ol><li><h3>Antes da chamada</h3><p>Tenha à mão quantos pedidos recebeu no último mês e quem os contactou.</p></li><li><h3>Durante os 20 minutos</h3><p>Vemos os seus anúncios e o seu stock, e mostramos o método a funcionar no telemóvel.</p></li><li><h3>No fim</h3><p>Fica a saber se faz sentido para o seu stand, com que objetivo no primeiro mês e quanto custa. A decisão é sua.</p></li></ol>`;
+const w=wl(msg(r)),b=C.agenda?`<a class="btn" id="ag" href="${esc(C.agenda)}" target="_blank" rel="noopener">Escolher a hora</a>`:'';
+$('okc').innerHTML=av+`<h1>${p}, ${b?'falta só escolher a hora.':WA?'falta só carregar em enviar.':'recebemos o seu pedido.'}</h1><p class="lead">${b?'O diagnóstico dura 20 minutos, por videochamada. Escolha o horário que lhe dá mais jeito.':WA?'O WhatsApp abre com a sua mensagem já escrita. Assim que a enviar, respondemos para marcar os 20 minutos. Se não abriu, carregue no botão.':'Vamos contactá-lo pelo WhatsApp para marcar os 20 minutos do diagnóstico.'}</p><div class="cta">${b}${w?`<a class="btn" id="wz" style="background:#0d7340;color:#fff" href="${esc(w)}" target="_blank" rel="noopener">${WA?'Abrir o WhatsApp':'Falar já no WhatsApp'}</a>`:''}</div><ol><li><h3>Antes da chamada</h3><p>Tenha à mão quantos pedidos recebeu no último mês e quem os contactou.</p></li><li><h3>Durante os 20 minutos</h3><p>Vemos os seus anúncios e o seu stock, e mostramos o método a funcionar no telemóvel.</p></li><li><h3>No fim</h3><p>Fica a saber se faz sentido para o seu stand, com que objetivo no primeiro mês e quanto custa. A decisão é sua.</p></li></ol>`;
 if($('ag'))$('ag').onclick=()=>ev('AgendaAberta',{},r.id_evento+'s',1);if($('wz'))$('wz').onclick=()=>ev('Contact',{},r.id_evento+'w')};
 
-$('resp').textContent=`${C.responsavel||'Kelvin Marketing'}${C.nif?', NIF '+C.nif:''}${C.morada?', '+C.morada:''}. Contacto: ${C.email||'[e-mail por preencher em config.js]'}.`;
+$('resp').textContent=`${C.responsavel||'Kelvin Marketing'}${C.nif?', NIF '+C.nif:''}${C.morada?', '+C.morada:''}. Contacto: ${C.email||(C.whatsapp?'WhatsApp +'+C.whatsapp.replace(/\D/g,'').replace(/^(351)(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3 $4'):'[por preencher em config.js]')}.`;
 if(C.nif)$('fid').textContent=`IP Lead, ${C.responsavel||'Kelvin Marketing'}, NIF ${C.nif}`;
 
 /* vistas */
